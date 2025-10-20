@@ -1,0 +1,16 @@
+{% for f in fault_detail %}
+<tr>
+    <td>{{ f[2] }}</td>
+    <td>{{ f[6] }}</td>
+    <td><b>{{ f[3] }}</b></td>
+    <td>{% if f[7] < 0 %} Vi phạm {% else %} Được cộng điểm {% endif %} về <b>{{ f[4] }}</b> {% if f[5] %} do {% endif %}<b>{{ f[5] }}</b> </td>
+    <td>{{ f[7] }}</td>
+    <td>
+        <div class="row">
+            <a class="btn-small waves-effect waves-light col s5 orange" onclick="edit_ctvp('{{ f[0] }}')"><i class="material-icons">edit</i></a>
+            <a class="btn-small waves-effect waves-light col s5 red" style="margin-left: 10px;" onclick="delete_ctvp('{{ f[0] }}')"><i
+                    class="material-icons">delete_forever</i></a>
+        </div>
+    </td>
+</tr>
+{% endfor %}

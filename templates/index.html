@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0" />
+    <title>Trang chủ</title>
+    <!-- CSS  -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" type="text/css" rel="stylesheet"
+        media="screen,projection" />
+    <link href="{{ url_for('static', filename='css/materialize.css') }}" type="text/css" rel="stylesheet"
+        media="screen,projection" />
+</head>
+
+<body>
+    <nav class="pink lighten-1" role="navigation">
+        <div class="nav-wrapper container"><a id="logo-container" href="#" class="brand-logo"><i
+                    class="material-icons right">favorite</i></a>
+            <ul class="right hide-on-med-and-down">
+                <li><a href="#"><i class="material-icons right">list</i></a></li>
+            </ul>
+
+            <ul id="nav-mobile" class="sidenav">
+                <li><a href="#">Trang chủ</a></li>
+            </ul>
+            <a href="#" data-target="nav-mobile" class="sidenav-trigger"><i class="material-icons">menu</i></a>
+        </div>
+    </nav>
+    <div class="container">
+        <h5 class="h5 pink-text text-lighten-1">Dashboard</h5>
+        <div class="row">
+            <div class="col s6 center">
+                <a class="waves-effect waves-light btn-large" onclick="create_xsl_file()">Xuất file Excel<i
+                        class="material-icons right">file_download</i></a>
+            </div>
+            <div class="col s6 center">
+                <a class="waves-effect waves-light btn-large red" onclick="shutdown_server()">Dừng server web<i
+                        class="material-icons right">close</i></a>
+            </div>
+        </div>
+        <br><br>
+
+        <div class="row col s12">
+            <h5 class="h5 pink-text text-lighten-1 col s8">Chi tiết vi phạm</h5>
+            <div class="row col s4">
+                <div class="col s6 center">
+                    <a class="waves-effect waves-light btn" onclick="add_ctvp()"><i class="material-icons right" id="add_ctvp_btn">add</i>Thêm mới</a>
+                </div>
+                <div class="col s6 center">
+                    <a class="waves-effect waves-light btn light-blue darken-1 disabled" id="update_ctvp_btn"><i
+                            class="material-icons right">save</i>Lưu</a>
+                </div>
+            </div>
+        </div>
+        <form action="" id="hs_vi_pham_form">
+            <div class="row">
+                <div class="col s3">
+                    <div class="input-field col s6">
+                        <input disabled id="id_vi_pham" placeholder="" type="text" class="validate">
+                        <label for="id_vi_pham">ID</label>
+                    </div>
+                    <div class="input-field col s6">
+                        <select id="class_name">
+                            <option disabled selected value="">Chọn lớp</option>
+                            {% for c in classes %}
+                            <option value="{{ c[0] }}">{{ c[1] }}</option>
+                            {% endfor %}
+                        </select>
+                        <label for="class_name">Lớp</label>
+                    </div>
+                </div>
+                <div class="col s6">
+                    <div class="input-field col s6">
+                        <select id="vi_pham_range_select" onchange="vi_pham_range_selected()">
+                            <option value="Cả lớp">Cả lớp</option>
+                            <option value="Cá nhân">Cá nhân</option>
+                        </select>
+                        <label>Học sinh vi phạm</label>
+                    </div>
+                    <div class="input-field col s6">
+                        <input disabled placeholder="" id="student_name" type="text" class="validate">
+                        <label for="student_name">Tên học sinh</label>
+                    </div>
+                </div>
+                <div class="input-field col s3">
+                    <input id="vi_pham_date" type="text" class="datepicker">
+                    <label for="vi_pham_date">Ngày vi phạm</label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s3">
+                    <select id="danh_muc_select" onchange="danh_muc_selected()">
+                        <option disabled selected value="">Chọn danh mục vi phạm</option>
+                        {% for category in categories %}
+                        <option value="{{ category[0] }}">{{ category[1] }}</option>
+                        {% endfor %}
+                    </select>
+                    <label>Mục vi phạm</label>
+                </div>
+                <div class="col s6">
+                    <div class="input-field col s9">
+                        <select id="hinh_thuc_vi_pham_select" onchange="hinh_thuc_vi_pham_selected()"></select>
+                        <label>Hình thức vi phạm</label>
+                    </div>
+                    <div class="input-field col s3">
+                        <input placeholder="" id="score" type="text" class="validate">
+                        <label for="score">Điểm cộng/trừ</label>
+                    </div>
+                </div>
+
+                <div class="input-field col s3">
+                    <input placeholder="Nhập nội dung" id="dien_giai" type="text" class="validate">
+                    <label for="dien_giai">Diễn giải thêm</label>
+                </div>
+            </div>
+        </form>
+
+        <br><br>
+        <h5 class="h5 pink-text text-lighten-1">Danh sách học sinh/ lớp vi phạm</h5>
+        <div class="row">
+            <div class="input-field col s2">
+                    <input id="search_by_date" type="text" class="datepicker">
+                    <label for="search_by_date">Tìm kiếm theo ngày</label>
+                </div>
+            <div class="input-field col s3">
+                <select id="option_date_select">
+                    <option selected value="">Xem tất cả các ngày</option>
+                    <option value="0">Ngày hôm nay</option>
+                    <option value="1">Trong tuần này</option>
+                    <option value="2">Trong tháng này</option>
+                </select>
+                <label>Khoảng thời gian</label>
+            </div>
+            <div class="input-field col s2">
+                <select id="search_by_class" onchange="">
+                    <option selected value="">Xem tất cả lớp</option>
+                    {% for c in classes %}
+                    <option value="{{ c[0] }}">{{ c[1] }}</option>
+                    {% endfor %}
+                </select>
+                <label>Tìm kiếm theo Lớp</label>
+            </div>
+            <div class="input-field col s3">
+            </div>  
+            <div class="input-field col s2 center">
+                <a class="waves-effect waves-light btn-large" onclick="search_button_clicked()">Tìm kiếm</a>
+            </div>  
+        </div>
+        <table class="highlight">
+            <thead>
+                <tr>
+                    <th style="width:5%">Lớp</th>
+                    <th style="width:10%">Ngày vi phạm</th>
+                    <th style="width:10%">Cá nhân/ TT vi phạm</th>
+                    <th style="width:60%">Nội dung vi phạm/ cộng điểm</th>
+                    <th style="width:5%">Điểm +/-</th>
+                    <th style="width:10%">Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="ds_vi_pham_tbody">
+            </tbody>
+        </table>
+        <div class="col s12 center">
+            <ul class="pagination" id="fault_paging">
+                <li class="disabled"><a href="#!"><i class="material-icons">chevron_left</i></a></li>
+                <li class="active"><a href="#!">1</a></li>
+                <li class="waves-effect"><a href="#!">2</a></li>
+                <li class="waves-effect"><a href="#!">3</a></li>
+                <li class="waves-effect"><a href="#!">4</a></li>
+                <li class="waves-effect"><a href="#!">5</a></li>
+                <li class="waves-effect"><a href="#!"><i class="material-icons">chevron_right</i></a></li>
+            </ul>
+        </div>
+    </div>
+
+
+    <footer class="page-footer pink">
+        <div class="footer-copyright">
+            <div class="container">
+                Made by <a class="pink-text text-lighten-3" href="https://github.com/hothienphuc1999">Hồ Thiên
+                    Phúc</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <!--  Scripts-->
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <script src="{{ url_for('static', filename='js/materialize.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/init.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
